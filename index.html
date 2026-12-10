@@ -1,0 +1,3421 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6ImU1MzJlZTE3NDhmMzVlYzA5NDhjNzI4ODgzMWYwYjZmZTU3OThhZWIiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIxNzc0MjA0NjI3MDA0NDAzNDY0NSIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzJhZmYzNGZkNzEwMWI2NjhfaW5kZXguaHRtbC0xOTMifSwiZXhwIjoxNzk2NzgzMjQzLCJpYXQiOjE3OTY3Nzk2NDMsImFsZyI6IlJTMjU2In0.bmauUoLpOTXWnnKfZOJLBLzoApScoLhr8f9BpxSjKwYj2u9i6siR98f2AbbRcBwMyHtaIIPZzaZyqTSg0-Dqo2yM4drlPMOyql2Ok-VdDETS921EGstIquHUxLh8P4mkyHaJzdtjXS3ylHQ4ee3P0zxJ9FMCm3eA_lPCeBZ4q5onpBQpVVdxVXb68t6ABUEn1nDylbeEoFSDAlsor3sejlm5S97Bz4Ehv9o0ElCy_9-TJM5Ll_Aj5c5NGCuOElnVAhNUwQnFqfNv-kva5gN1R4JunV4gEWcWYWHwlJ7gCe4NIo6pASejHiid4fHu6Q-w5aAjzsZv3DvHDxPPo4KweQ","c_2aff34fd7101b668_index.html-193")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>James Botten — Digital Marketing, SEO &amp; Content Portfolio</title>
+
+    <!-- Editorial Google Fonts with Crisp System Fallbacks -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+
+    <!-- Self-Contained Editorial Brand-Studio Design System -->
+    <style>
+        :root {
+            --bg-alabaster: #F6F4EF;
+            --bg-sand: #EAE5DC;
+            --bg-paper: #FFFFFF;
+            --border-stone: #E4DFD5;
+            --border-strong: #CEC7B9;
+            --ink-charcoal: #161615;
+            --ink-slate: #57554F;
+            --ink-muted: #7C7971;
+            --pine-600: #1E4638;
+            --pine-700: #153429;
+            --pine-100: #E3EDE8;
+            --terracotta-500: #C85A32;
+            --terracotta-600: #AF4B26;
+            --terracotta-100: #F8E8E2;
+            --font-serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+            --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            --radius-md: 0.75rem;
+            --radius-lg: 1.25rem;
+            --radius-xl: 1.75rem;
+            --radius-full: 9999px;
+            --shadow-sm: 0 2px 10px rgba(22, 22, 21, 0.04);
+            --shadow-md: 0 12px 30px rgba(22, 22, 21, 0.07);
+            --shadow-lg: 0 24px 54px rgba(22, 22, 21, 0.16);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--bg-alabaster);
+            color: var(--ink-charcoal);
+            font-family: var(--font-sans);
+            line-height: 1.62;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        ::selection {
+            background-color: var(--pine-600);
+            color: #F6F4EF;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        img, svg {
+            display: block;
+            max-width: 100%;
+        }
+
+        button, input, textarea, select {
+            font-family: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        /* Layout Container */
+        .container {
+            width: 100%;
+            max-width: 1220px;
+            margin: 0 auto;
+            padding: 0 1.25rem;
+        }
+
+        @media (min-width: 640px) {
+            .container {
+                padding: 0 2rem;
+            }
+        }
+
+        /* Typography Helpers */
+        .font-serif { font-family: var(--font-serif); }
+        .font-mono { font-family: var(--font-mono); }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.11em;
+            text-transform: uppercase;
+            color: var(--terracotta-500);
+        }
+
+        /* Edit Mode Ribbon & Visual Cues */
+        .edit-toolbar {
+            display: none;
+            background-color: var(--pine-700);
+            color: #F6F4EF;
+            font-size: 0.8rem;
+            padding: 0.65rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        body.edit-mode .edit-toolbar {
+            display: block;
+        }
+
+        .edit-toolbar-inner {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .edit-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--terracotta-500);
+            animation: pulseDot 1.8s infinite;
+        }
+
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(0.85); }
+        }
+
+        body.edit-mode [data-editable="true"] {
+            outline: 1.5px dashed rgba(200, 90, 50, 0.75);
+            outline-offset: 4px;
+            border-radius: 6px;
+            transition: background-color 0.15s ease, outline-color 0.15s ease;
+        }
+
+        body.edit-mode [data-editable="true"]:hover,
+        body.edit-mode [data-editable="true"]:focus {
+            background-color: rgba(200, 90, 50, 0.08);
+            outline: 2px solid var(--terracotta-500);
+        }
+
+        .edit-only {
+            display: none !important;
+        }
+
+        body.edit-mode .edit-only {
+            display: inline-flex !important;
+        }
+
+        body.edit-mode .edit-only-block {
+            display: block !important;
+        }
+
+        /* Sticky Frosted-Glass Header */
+        .site-header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background-color: rgba(246, 244, 239, 0.88);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border-stone);
+        }
+
+        .nav-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 4.5rem;
+            gap: 1rem;
+        }
+
+        .brand-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.7rem;
+        }
+
+        .brand-monogram {
+            width: 2.4rem;
+            height: 2.4rem;
+            border-radius: 0.75rem;
+            background-color: var(--pine-600);
+            color: #F6F4EF;
+            font-family: var(--font-serif);
+            font-weight: 700;
+            font-size: 1.02rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            letter-spacing: -0.02em;
+            flex-shrink: 0;
+        }
+
+        .brand-meta {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand-name {
+            font-family: var(--font-serif);
+            font-weight: 700;
+            font-size: 1.06rem;
+            line-height: 1.15;
+            color: var(--ink-charcoal);
+        }
+
+        .brand-role {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            color: var(--ink-muted);
+            letter-spacing: 0.03em;
+        }
+
+        .nav-links {
+            display: none;
+            align-items: center;
+            gap: 1.75rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--ink-slate);
+        }
+
+        .nav-links a:hover {
+            color: var(--pine-600);
+        }
+
+        @media (min-width: 960px) {
+            .nav-links {
+                display: flex;
+            }
+            .mobile-toggle {
+                display: none !important;
+            }
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.48rem;
+            border-radius: var(--radius-full);
+            font-weight: 600;
+            font-size: 0.84rem;
+            padding: 0.68rem 1.3rem;
+            border: 1px solid transparent;
+            transition: transform 0.15s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+            white-space: nowrap;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-sm {
+            font-size: 0.76rem;
+            padding: 0.48rem 0.92rem;
+        }
+
+        .btn-lg {
+            font-size: 0.9rem;
+            padding: 0.86rem 1.6rem;
+        }
+
+        .btn-pine {
+            background-color: var(--pine-600);
+            color: #F6F4EF;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-pine:hover {
+            background-color: var(--pine-700);
+        }
+
+        .btn-terracotta {
+            background-color: var(--terracotta-500);
+            color: #FFFFFF;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-terracotta:hover {
+            background-color: var(--terracotta-600);
+        }
+
+        .btn-dark {
+            background-color: var(--ink-charcoal);
+            color: #F6F4EF;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-dark:hover {
+            background-color: var(--pine-600);
+        }
+
+        .btn-outline {
+            background-color: var(--bg-paper);
+            color: var(--ink-charcoal);
+            border-color: var(--border-strong);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--bg-sand);
+        }
+
+        .btn-ghost-light {
+            background-color: rgba(255, 255, 255, 0.08);
+            color: #F6F4EF;
+            border-color: rgba(255, 255, 255, 0.16);
+        }
+
+        .btn-ghost-light:hover {
+            background-color: rgba(255, 255, 255, 0.16);
+        }
+
+        .mobile-drawer {
+            display: none;
+            background-color: var(--bg-alabaster);
+            border-bottom: 1px solid var(--border-stone);
+            padding: 0.85rem 1.25rem 1.25rem;
+        }
+
+        .mobile-drawer.open {
+            display: block;
+        }
+
+        .mobile-drawer a {
+            display: block;
+            padding: 0.62rem 0.75rem;
+            border-radius: var(--radius-md);
+            font-weight: 500;
+            font-size: 0.92rem;
+            color: var(--ink-charcoal);
+        }
+
+        .mobile-drawer a:hover {
+            background-color: var(--bg-sand);
+        }
+
+        .mobile-drawer-btns {
+            display: grid;
+            gap: 0.5rem;
+            margin-top: 0.75rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid var(--border-stone);
+        }
+
+        /* Hero Section (7/5 Asymmetric Grid on Desktop) */
+        .hero-section {
+            padding: 3.5rem 0 4.5rem;
+            border-bottom: 1px solid var(--border-stone);
+            background: radial-gradient(circle at 86% 14%, rgba(30, 70, 56, 0.07), transparent 46%),
+                        radial-gradient(circle at 10% 88%, rgba(200, 90, 50, 0.06), transparent 42%),
+                        var(--bg-alabaster);
+        }
+
+        @media (min-width: 1024px) {
+            .hero-section {
+                padding: 5rem 0 5.75rem;
+            }
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2.75rem;
+            align-items: center;
+        }
+
+        @media (min-width: 1024px) {
+            .hero-grid {
+                grid-template-columns: 7fr 5fr;
+                gap: 3.25rem;
+            }
+        }
+
+        .hero-badge-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.55rem;
+            margin-bottom: 1.35rem;
+        }
+
+        .badge-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.36rem 0.85rem;
+            border-radius: var(--radius-full);
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 600;
+            background-color: var(--pine-100);
+            color: var(--pine-700);
+            border: 1px solid rgba(30, 70, 56, 0.2);
+        }
+
+        .badge-pill-neutral {
+            background-color: var(--bg-paper);
+            color: var(--ink-slate);
+            border-color: var(--border-stone);
+            font-weight: 500;
+        }
+
+        .hero-h1 {
+            font-family: var(--font-serif);
+            font-weight: 600;
+            font-size: clamp(2.35rem, 4.5vw, 3.7rem);
+            line-height: 1.08;
+            letter-spacing: -0.025em;
+            color: var(--ink-charcoal);
+            margin: 0 0 1.3rem;
+        }
+
+        .hero-h1 em {
+            font-style: italic;
+            color: var(--pine-600);
+            font-weight: 500;
+        }
+
+        .hero-bio {
+            font-size: 1.02rem;
+            line-height: 1.72;
+            color: var(--ink-slate);
+            max-width: 64ch;
+            margin: 0 0 1.85rem;
+        }
+
+        .hero-bio strong {
+            color: var(--ink-charcoal);
+            font-weight: 600;
+        }
+
+        .inline-link {
+            color: var(--ink-charcoal);
+            font-weight: 600;
+            text-decoration: underline;
+            text-decoration-color: var(--terracotta-500);
+            text-decoration-thickness: 2px;
+            text-underline-offset: 4px;
+        }
+
+        .inline-link:hover {
+            color: var(--terracotta-600);
+        }
+
+        .hero-cta-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-bottom: 2.1rem;
+        }
+
+        .credentials-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            padding-top: 1.35rem;
+            border-top: 1px solid var(--border-stone);
+        }
+
+        .cred-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.36rem 0.78rem;
+            border-radius: var(--radius-full);
+            background-color: var(--bg-paper);
+            border: 1px solid var(--border-stone);
+            font-family: var(--font-mono);
+            font-size: 0.71rem;
+            color: var(--ink-charcoal);
+        }
+
+        .cred-chip-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background-color: var(--pine-600);
+        }
+
+        /* Digital Marketing Dossier Card (Hero Right) */
+        .dossier-card {
+            background-color: var(--ink-charcoal);
+            color: #F6F4EF;
+            border-radius: var(--radius-xl);
+            padding: 1.85rem;
+            border: 1px solid #2D2C28;
+            box-shadow: var(--shadow-lg), 0 0 60px rgba(200, 90, 50, 0.14);
+            position: relative;
+        }
+
+        @media (min-width: 640px) {
+            .dossier-card {
+                padding: 2.25rem;
+            }
+        }
+
+        .dossier-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding-bottom: 1.1rem;
+            border-bottom: 1px solid #2D2C28;
+        }
+
+        .dossier-eyebrow {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.13em;
+            text-transform: uppercase;
+            color: #E87D56;
+        }
+
+        .dossier-loc {
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            padding: 0.25rem 0.65rem;
+            border-radius: var(--radius-full);
+            background-color: rgba(255, 255, 255, 0.08);
+            color: #D7D4CC;
+        }
+
+        .dossier-items {
+            padding: 1.35rem 0;
+            display: grid;
+            gap: 1.15rem;
+        }
+
+        .dossier-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.85rem;
+        }
+
+        .dossier-badge-icon {
+            width: 2.1rem;
+            height: 2.1rem;
+            border-radius: 0.68rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 0.12rem;
+        }
+
+        .icon-pine-dark {
+            background-color: rgba(30, 70, 56, 0.5);
+            border: 1px solid rgba(102, 179, 150, 0.35);
+            color: #A2DBC4;
+        }
+
+        .icon-terra-dark {
+            background-color: rgba(200, 90, 50, 0.2);
+            border: 1px solid rgba(200, 90, 50, 0.42);
+            color: #EE8864;
+        }
+
+        .icon-sand-dark {
+            background-color: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #EAE5DC;
+        }
+
+        .dossier-kicker {
+            display: block;
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.09em;
+            color: #9D9A91;
+            margin-bottom: 0.15rem;
+        }
+
+        .dossier-row h3 {
+            margin: 0 0 0.2rem;
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #FFFFFF;
+            line-height: 1.3;
+        }
+
+        .dossier-row p {
+            margin: 0;
+            font-size: 0.78rem;
+            line-height: 1.52;
+            color: #B9B6AE;
+        }
+
+        .dossier-bottom {
+            padding-top: 1.1rem;
+            border-top: 1px solid #2D2C28;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            font-size: 0.76rem;
+        }
+
+        .availability-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            color: #D7D4CC;
+        }
+
+        .green-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #34D399;
+            box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.2);
+        }
+
+        .dossier-action-link {
+            background: none;
+            border: none;
+            padding: 0;
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            font-weight: 600;
+            color: #EE8864;
+            text-decoration: underline;
+            text-underline-offset: 4px;
+        }
+
+        .dossier-action-link:hover {
+            color: #F7A588;
+        }
+
+        /* Section Layouts */
+        .section-paper {
+            background-color: var(--bg-paper);
+            padding: 4.5rem 0;
+            border-bottom: 1px solid var(--border-stone);
+        }
+
+        .section-alabaster {
+            background-color: var(--bg-alabaster);
+            padding: 4.5rem 0;
+            border-bottom: 1px solid var(--border-stone);
+        }
+
+        @media (min-width: 1024px) {
+            .section-paper, .section-alabaster {
+                padding: 5.75rem 0;
+            }
+        }
+
+        .section-head {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+            margin-bottom: 3rem;
+        }
+
+        @media (min-width: 1024px) {
+            .section-head {
+                flex-direction: row;
+                align-items: flex-end;
+                justify-content: space-between;
+            }
+        }
+
+        .section-title {
+            font-family: var(--font-serif);
+            font-weight: 600;
+            font-size: clamp(1.9rem, 3.3vw, 2.7rem);
+            line-height: 1.14;
+            letter-spacing: -0.02em;
+            color: var(--ink-charcoal);
+            margin: 0.35rem 0 0.7rem;
+        }
+
+        .section-desc {
+            font-size: 1rem;
+            line-height: 1.65;
+            color: var(--ink-slate);
+            max-width: 64ch;
+            margin: 0;
+        }
+
+        /* Filter Tabs */
+        .filter-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .filter-pill {
+            padding: 0.52rem 1.05rem;
+            border-radius: var(--radius-full);
+            border: 1px solid var(--border-strong);
+            background-color: var(--bg-alabaster);
+            color: var(--ink-slate);
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: all 0.18s ease;
+        }
+
+        .filter-pill:hover {
+            border-color: var(--ink-charcoal);
+            color: var(--ink-charcoal);
+        }
+
+        .filter-pill.active {
+            background-color: var(--ink-charcoal);
+            border-color: var(--ink-charcoal);
+            color: #F6F4EF;
+        }
+
+        /* 3-Column Grids */
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (min-width: 768px) {
+            .grid-3 {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        /* Work Showcase Cards */
+        .work-card {
+            background-color: var(--bg-alabaster);
+            border: 1px solid var(--border-stone);
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+        }
+
+        .work-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--border-strong);
+        }
+
+        .work-card.hidden-card {
+            display: none;
+        }
+
+        .work-banner {
+            position: relative;
+            height: 12.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border-bottom: 1px solid var(--border-stone);
+            background: linear-gradient(135deg, #271E1B 0%, var(--terracotta-600) 100%);
+            color: #F6F4EF;
+        }
+
+        .work-banner.banner-pine {
+            background: linear-gradient(135deg, var(--pine-700) 0%, #101A16 100%);
+        }
+
+        .work-banner.banner-sand {
+            background: linear-gradient(135deg, var(--bg-sand) 0%, #D8D0C1 100%);
+            color: var(--ink-charcoal);
+        }
+
+        .work-banner img.card-uploaded-img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 2;
+        }
+
+        .banner-art {
+            text-align: center;
+            padding: 1.25rem;
+            z-index: 1;
+        }
+
+        .banner-kicker {
+            display: block;
+            font-family: var(--font-mono);
+            font-size: 0.67rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            opacity: 0.82;
+            margin-top: 0.55rem;
+        }
+
+        .banner-heading {
+            font-family: var(--font-serif);
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-top: 0.22rem;
+        }
+
+        .upload-btn-overlay {
+            position: absolute;
+            bottom: 0.75rem;
+            right: 0.75rem;
+            z-index: 5;
+            background-color: rgba(22, 22, 21, 0.88);
+            color: #FFFFFF;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: var(--radius-full);
+            padding: 0.38rem 0.8rem;
+            font-size: 0.72rem;
+            font-weight: 600;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .delete-btn-overlay {
+            position: absolute;
+            top: 0.75rem;
+            right: 0.75rem;
+            z-index: 5;
+            background-color: #B91C1C;
+            color: #FFFFFF;
+            border: none;
+            border-radius: var(--radius-full);
+            padding: 0.35rem 0.7rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .work-body {
+            padding: 1.6rem;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            justify-content: space-between;
+        }
+
+        .work-meta-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin-bottom: 0.65rem;
+        }
+
+        .work-cat {
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--terracotta-500);
+        }
+
+        .work-loc-pill {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            padding: 0.2rem 0.58rem;
+            border-radius: var(--radius-full);
+            background-color: var(--bg-paper);
+            border: 1px solid var(--border-stone);
+            color: var(--ink-slate);
+        }
+
+        .work-title {
+            font-family: var(--font-serif);
+            font-weight: 600;
+            font-size: 1.35rem;
+            line-height: 1.24;
+            color: var(--ink-charcoal);
+            margin: 0 0 0.65rem;
+        }
+
+        .work-summary {
+            font-size: 0.88rem;
+            line-height: 1.64;
+            color: var(--ink-slate);
+            margin: 0 0 1.2rem;
+        }
+
+        .tag-cloud {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .discipline-tag {
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            padding: 0.25rem 0.62rem;
+            border-radius: 6px;
+            background-color: var(--bg-paper);
+            border: 1px solid var(--border-stone);
+            color: var(--ink-slate);
+        }
+
+        .work-footer {
+            padding-top: 0.95rem;
+            border-top: 1px solid var(--border-stone);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            font-size: 0.82rem;
+        }
+
+        .work-action-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-weight: 700;
+            color: var(--pine-600);
+        }
+
+        .work-action-link:hover {
+            color: var(--terracotta-500);
+        }
+
+        .work-footer-note {
+            font-family: var(--font-mono);
+            font-size: 0.71rem;
+            color: var(--ink-muted);
+        }
+
+        /* Private Portfolio Archive Banner */
+        .archive-banner {
+            margin-top: 2rem;
+            background-color: var(--bg-sand);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-xl);
+            padding: 1.75rem 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        @media (min-width: 900px) {
+            .archive-banner {
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+            }
+        }
+
+        .archive-banner h3 {
+            font-family: var(--font-serif);
+            font-weight: 600;
+            font-size: 1.35rem;
+            color: var(--ink-charcoal);
+            margin: 0.3rem 0 0.4rem;
+        }
+
+        .archive-banner p {
+            font-size: 0.9rem;
+            color: var(--ink-slate);
+            max-width: 62ch;
+            margin: 0;
+        }
+
+        /* Strategy & Services Cards */
+        .studio-card {
+            background-color: var(--bg-paper);
+            border: 1px solid var(--border-stone);
+            border-radius: var(--radius-xl);
+            padding: 1.9rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        .studio-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--border-strong);
+        }
+
+        .studio-card-alabaster {
+            background-color: var(--bg-alabaster);
+        }
+
+        .card-num-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.25rem;
+        }
+
+        .card-num {
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            color: var(--pine-600);
+        }
+
+        .card-num-terra {
+            color: var(--terracotta-500);
+        }
+
+        .card-circle-icon {
+            width: 2.35rem;
+            height: 2.35rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--pine-100);
+            color: var(--pine-600);
+        }
+
+        .card-circle-terra {
+            background-color: var(--terracotta-100);
+            color: var(--terracotta-500);
+        }
+
+        .studio-card h3 {
+            font-family: var(--font-serif);
+            font-weight: 600;
+            font-size: 1.32rem;
+            line-height: 1.25;
+            color: var(--ink-charcoal);
+            margin: 0 0 0.7rem;
+        }
+
+        .studio-card p {
+            font-size: 0.9rem;
+            line-height: 1.65;
+            color: var(--ink-slate);
+            margin: 0 0 1.3rem;
+        }
+
+        .studio-card-foot {
+            padding-top: 0.9rem;
+            border-top: 1px solid var(--border-stone);
+            font-family: var(--font-mono);
+            font-size: 0.71rem;
+            color: var(--ink-muted);
+        }
+
+        .service-bullets {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 1.35rem;
+            display: grid;
+            gap: 0.55rem;
+            font-size: 0.85rem;
+            color: var(--ink-charcoal);
+        }
+
+        .service-bullets li {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+
+        .bullet-check {
+            color: var(--pine-600);
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        /* Section 04 — Direct Contact & Request Hub */
+        .contact-split {
+            background-color: var(--bg-paper);
+            border: 1px solid var(--border-stone);
+            border-radius: 2rem;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            display: grid;
+            grid-template-columns: 1fr;
+        }
+
+        @media (min-width: 1024px) {
+            .contact-split {
+                grid-template-columns: 6fr 6fr;
+            }
+        }
+
+        .contact-dark-col {
+            background-color: var(--ink-charcoal);
+            color: #F6F4EF;
+            padding: 2.25rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        @media (min-width: 640px) {
+            .contact-dark-col {
+                padding: 3rem;
+            }
+        }
+
+        .contact-dark-col h2 {
+            font-family: var(--font-serif);
+            font-weight: 600;
+            font-size: clamp(1.8rem, 3vw, 2.35rem);
+            line-height: 1.16;
+            color: #FFFFFF;
+            margin: 0.45rem 0 1rem;
+        }
+
+        .contact-dark-col p {
+            font-size: 0.92rem;
+            line-height: 1.66;
+            color: #C8C4BC;
+            margin: 0 0 2rem;
+        }
+
+        .contact-channels {
+            display: grid;
+            gap: 1.15rem;
+        }
+
+        .channel-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 0.85rem 1rem;
+            border-radius: var(--radius-lg);
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .channel-left {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            min-width: 0;
+        }
+
+        .channel-icon {
+            width: 2.4rem;
+            height: 2.4rem;
+            border-radius: 50%;
+            background-color: rgba(200, 90, 50, 0.2);
+            border: 1px solid rgba(200, 90, 50, 0.42);
+            color: #EE8864;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .channel-label {
+            display: block;
+            font-family: var(--font-mono);
+            font-size: 0.64rem;
+            text-transform: uppercase;
+            letter-spacing: 0.09em;
+            color: #9E9B92;
+        }
+
+        .channel-value {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #FFFFFF;
+            word-break: break-word;
+        }
+
+        .channel-value:hover {
+            color: #EE8864;
+        }
+
+        .copy-chip-btn {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: #F6F4EF;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: var(--radius-full);
+            padding: 0.34rem 0.75rem;
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .copy-chip-btn:hover {
+            background-color: var(--terracotta-500);
+            border-color: var(--terracotta-500);
+            color: #FFFFFF;
+        }
+
+        .contact-paper-col {
+            background-color: var(--bg-paper);
+            padding: 2.25rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        @media (min-width: 640px) {
+            .contact-paper-col {
+                padding: 3rem;
+            }
+        }
+
+        .hub-box {
+            background-color: var(--bg-alabaster);
+            border: 1px solid var(--border-stone);
+            border-radius: var(--radius-xl);
+            padding: 1.5rem;
+            margin-bottom: 1.15rem;
+        }
+
+        .hub-box h3 {
+            font-family: var(--font-serif);
+            font-weight: 600;
+            font-size: 1.25rem;
+            color: var(--ink-charcoal);
+            margin: 0.25rem 0 0.5rem;
+        }
+
+        .hub-box p {
+            font-size: 0.86rem;
+            line-height: 1.6;
+            color: var(--ink-slate);
+            margin: 0 0 1.1rem;
+        }
+
+        /* Footer */
+        .site-footer {
+            background-color: #111110;
+            color: #9E9B92;
+            padding: 2.75rem 0;
+        }
+
+        .footer-inner {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.25rem;
+            text-align: center;
+        }
+
+        @media (min-width: 768px) {
+            .footer-inner {
+                flex-direction: row;
+                text-align: left;
+            }
+        }
+
+        .footer-title {
+            font-family: var(--font-serif);
+            font-weight: 600;
+            font-size: 1.15rem;
+            color: #FFFFFF;
+            margin: 0;
+        }
+
+        .footer-sub {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            color: #7C7971;
+            margin: 0.3rem 0 0;
+        }
+
+        .footer-links {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 0.65rem 1rem;
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+        }
+
+        .footer-links a:hover, .footer-links button:hover {
+            color: #FFFFFF;
+        }
+
+        .footer-btn-link {
+            background: none;
+            border: none;
+            padding: 0;
+            font: inherit;
+            color: inherit;
+            text-decoration: underline;
+            text-underline-offset: 4px;
+        }
+
+        /* Interactive Dual-Mode Modal (#requestModal) */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 80;
+            background-color: rgba(17, 17, 16, 0.74);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            padding: 1rem;
+            align-items: center;
+            justify-content: center;
+            overflow-y: auto;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-dialog {
+            background-color: var(--bg-paper);
+            border: 1px solid var(--border-stone);
+            border-radius: 1.75rem;
+            width: 100%;
+            max-width: 540px;
+            padding: 1.85rem;
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            animation: modalFadeIn 0.2s ease-out;
+        }
+
+        @media (min-width: 640px) {
+            .modal-dialog {
+                padding: 2.35rem;
+            }
+        }
+
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: translateY(10px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1.25rem;
+            right: 1.25rem;
+            width: 2.25rem;
+            height: 2.25rem;
+            border-radius: 50%;
+            border: none;
+            background-color: var(--bg-alabaster);
+            color: var(--ink-slate);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.05rem;
+        }
+
+        .modal-close:hover {
+            background-color: var(--bg-sand);
+            color: var(--ink-charcoal);
+        }
+
+        .mode-switcher {
+            display: inline-flex;
+            background-color: var(--bg-alabaster);
+            border: 1px solid var(--border-stone);
+            border-radius: var(--radius-full);
+            padding: 0.28rem;
+            gap: 0.25rem;
+            margin-bottom: 1.15rem;
+        }
+
+        .mode-tab {
+            border: none;
+            background: transparent;
+            color: var(--ink-slate);
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 0.45rem 0.95rem;
+            border-radius: var(--radius-full);
+            transition: all 0.18s ease;
+        }
+
+        .mode-tab.active {
+            background-color: var(--ink-charcoal);
+            color: #F6F4EF;
+        }
+
+        .modal-heading {
+            font-family: var(--font-serif);
+            font-weight: 600;
+            font-size: 1.65rem;
+            line-height: 1.2;
+            color: var(--ink-charcoal);
+            margin: 0 0 0.45rem;
+        }
+
+        .modal-sub {
+            font-size: 0.86rem;
+            line-height: 1.6;
+            color: var(--ink-slate);
+            margin: 0 0 1.35rem;
+        }
+
+        .form-row-2 {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.95rem;
+        }
+
+        @media (min-width: 640px) {
+            .form-row-2 {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .field-group {
+            margin-bottom: 0.95rem;
+        }
+
+        .field-label {
+            display: block;
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--ink-slate);
+            margin-bottom: 0.38rem;
+        }
+
+        .field-input {
+            width: 100%;
+            padding: 0.7rem 0.92rem;
+            border-radius: var(--radius-md);
+            background-color: var(--bg-alabaster);
+            border: 1px solid var(--border-strong);
+            color: var(--ink-charcoal);
+            font-size: 0.88rem;
+            transition: border-color 0.16s ease, background-color 0.16s ease;
+        }
+
+        .field-input:focus {
+            outline: none;
+            background-color: var(--bg-paper);
+            border-color: var(--pine-600);
+        }
+
+        .copy-feedback-banner {
+            display: none;
+            margin-top: 0.85rem;
+            padding: 0.68rem 0.9rem;
+            border-radius: var(--radius-md);
+            background-color: var(--pine-100);
+            border: 1px solid rgba(30, 70, 56, 0.25);
+            color: var(--pine-700);
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .copy-feedback-banner.visible {
+            display: block;
+        }
+
+        /* Toast Notification */
+        .toast-stack {
+            position: fixed;
+            bottom: 1.25rem;
+            right: 1.25rem;
+            z-index: 95;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            pointer-events: none;
+        }
+
+        .toast-pill {
+            background-color: var(--ink-charcoal);
+            color: #F6F4EF;
+            border: 1px solid #32312C;
+            padding: 0.75rem 1.1rem;
+            border-radius: 0.85rem;
+            font-size: 0.82rem;
+            font-weight: 500;
+            box-shadow: var(--shadow-lg);
+            animation: toastRise 0.22s ease-out;
+        }
+
+        @keyframes toastRise {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Hidden File Input for Project Card Image Uploads -->
+    
+
+    <!-- Sticky Frosted-Glass Header -->
+    <header class="site-header">
+        <!-- Edit Mode Control Ribbon -->
+        
+
+        <div class="container nav-inner">
+            <!-- Left Brand Identity -->
+            <a href="#top" class="brand-link">
+                <span class="brand-monogram">JB.</span>
+                <span class="brand-meta">
+                    <span class="brand-name" data-editable="true" data-id="hdr-name">James Botten</span>
+                    <span class="brand-role" data-editable="true" data-id="hdr-role">Digital Marketing • New Paltz &amp; Hudson Valley</span>
+                </span>
+            </a>
+
+            <!-- Center Navigation Links -->
+            <nav class="nav-links" aria-label="Primary Navigation">
+                <a href="#work">Selected Work</a>
+                <a href="#strategy">Digital Strategy</a>
+                <a href="#services">Ways to Work</a>
+                <a href="#contact">Contact</a>
+            </nav>
+
+            <!-- Right Header Actions -->
+            <div class="nav-actions">
+                <button type="button" onclick="openRequestModal('resume')" class="btn btn-sm btn-outline">
+                    Request Resume
+                </button>
+                
+                
+                <button type="button" onclick="toggleMobileDrawer()" class="btn btn-sm btn-outline mobile-toggle" aria-label="Toggle Menu">
+                    Menu
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Navigation Drawer -->
+        <div id="mobileDrawer" class="mobile-drawer">
+            <a href="#work" onclick="toggleMobileDrawer()">Selected Work</a>
+            <a href="#strategy" onclick="toggleMobileDrawer()">Digital Strategy</a>
+            <a href="#services" onclick="toggleMobileDrawer()">Ways to Work</a>
+            <a href="#contact" onclick="toggleMobileDrawer()">Contact</a>
+            <div class="mobile-drawer-btns">
+                <button type="button" onclick="toggleMobileDrawer(); openRequestModal('resume');" class="btn btn-pine">Request Resume</button>
+                <button type="button" onclick="exportStandaloneHTML()" class="btn btn-dark">Export HTML</button>
+            </div>
+        </div>
+    </header>
+
+    <main id="top">
+        <!-- HERO SECTION (7/5 Asymmetric Grid on Desktop) -->
+        <section class="hero-section">
+            <div class="container hero-grid">
+
+                <!-- Left Column -->
+                <div>
+                    <div class="hero-badge-row">
+                        <span class="badge-pill" data-editable="true" data-id="hero-badge">SUNY New Paltz B.S. Marketing • Dec 2026</span>
+                        <span class="badge-pill badge-pill-neutral" data-editable="true" data-id="hero-loc-badge">New Paltz &amp; Hudson Valley, NY</span>
+                    </div>
+
+                    <h1 class="hero-h1" data-editable="true" data-id="hero-h1">
+                        Turning local attention into <em>measurable digital growth.</em>
+                    </h1>
+
+                    <p class="hero-bio" data-editable="true" data-id="hero-bio">
+                        I'm <strong>James Botten</strong>—a digital marketer, short-form content creator, and web strategist based in New Paltz, NY. Combining agency SEO and Google Analytics training from <strong>Interact Marketing</strong>, <strong>Stukent Digital Marketing Analytics Simternship™</strong> certification, vertical storytelling on <a href="https://www.tiktok.com/@journeysbyjames" target="_blank" rel="noopener noreferrer" class="inline-link">@journeysbyjames</a>, and conversion-focused local web builds with front-line consultative sales and concierge experience at <strong>Exploria Resorts</strong>, <strong>Globe Life</strong>, and <strong>New Paltz Way Hotel</strong>, I help local businesses and marketing teams turn clicks into booked customers.
+                    </p>
+
+                    <div class="hero-cta-row">
+                        <a href="#work" class="btn btn-lg btn-pine">
+                            <span>Explore Selected Work</span>
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                        </a>
+                        <button type="button" onclick="openRequestModal('resume')" class="btn btn-lg btn-outline">
+                            Request Resume
+                        </button>
+                        <a href="https://www.tiktok.com/@journeysbyjames" target="_blank" rel="noopener noreferrer" class="btn btn-lg btn-terracotta">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg>
+                            <span>@journeysbyjames</span>
+                        </a>
+                    </div>
+
+                    <!-- Credentials Strip -->
+                    <div class="credentials-strip">
+                        <span class="cred-chip" data-editable="true" data-id="cred-1"><span class="cred-chip-dot"></span>SUNY New Paltz B.S. Business Marketing (Dec 2026)</span>
+                        <span class="cred-chip" data-editable="true" data-id="cred-2"><span class="cred-chip-dot"></span>Google Analytics Certified</span>
+                        <span class="cred-chip" data-editable="true" data-id="cred-3"><span class="cred-chip-dot"></span>Stukent Analytics Simternship™</span>
+                        <span class="cred-chip" data-editable="true" data-id="cred-4"><span class="cred-chip-dot"></span>Interact Marketing SEO Internship</span>
+                    </div>
+                </div>
+
+                <!-- Right Column: Dark Charcoal Digital Marketing Dossier -->
+                <aside class="dossier-card" aria-label="Digital Marketing Dossier">
+                    <div class="dossier-top">
+                        <span class="dossier-eyebrow">Digital Marketing Dossier</span>
+                        <span class="dossier-loc" data-editable="true" data-id="dos-loc">New Paltz / Hudson Valley, NY</span>
+                    </div>
+
+                    <div class="dossier-items">
+                        <div class="dossier-row">
+                            <div class="dossier-badge-icon icon-pine-dark">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                            </div>
+                            <div>
+                                <span class="dossier-kicker">01 • Core Focus</span>
+                                <h3 data-editable="true" data-id="dos-1-t">Local SEO, Short-Form Video, Conversion Web UX &amp; Analytics</h3>
+                                <p data-editable="true" data-id="dos-1-d">Aligning organic search discovery, scroll-stopping vertical video, and mobile-first landing pages around measurable customer action.</p>
+                            </div>
+                        </div>
+
+                        <div class="dossier-row">
+                            <div class="dossier-badge-icon icon-terra-dark">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                            </div>
+                            <div>
+                                <span class="dossier-kicker">02 • Agency &amp; Analytics</span>
+                                <h3 data-editable="true" data-id="dos-2-t">Interact Marketing Intern • Google Analytics &amp; Stukent Certified</h3>
+                                <p data-editable="true" data-id="dos-2-d">Hands-on keyword research, search visibility optimization, traffic behavior diagnostics, and A/B campaign budget testing.</p>
+                            </div>
+                        </div>
+
+                        <div class="dossier-row">
+                            <div class="dossier-badge-icon icon-terra-dark">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg>
+                            </div>
+                            <div>
+                                <span class="dossier-kicker">03 • Social Channel</span>
+                                <h3 data-editable="true" data-id="dos-3-t">@journeysbyjames — TikTok Storytelling &amp; Audience Retention</h3>
+                                <p data-editable="true" data-id="dos-3-d">Hook-driven short-form video production showcasing places, experiences, and local culture to build organic reach.</p>
+                            </div>
+                        </div>
+
+                        <div class="dossier-row">
+                            <div class="dossier-badge-icon icon-sand-dark">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                            </div>
+                            <div>
+                                <span class="dossier-kicker">04 • Sales &amp; Service Edge</span>
+                                <h3 data-editable="true" data-id="dos-4-t">Full-Cycle Lead Qualification &amp; New Paltz Way Hotel Concierge</h3>
+                                <p data-editable="true" data-id="dos-4-d">Proven outbound prospecting, objection handling, and consultative guest care so marketing leads actually convert.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dossier-bottom">
+                        <span class="availability-pill" data-editable="true" data-id="dos-avail">
+                            <span class="green-dot"></span>
+                            Open to Marketing Roles &amp; Local Projects
+                        </span>
+                        <button type="button" onclick="openRequestModal('projects')" class="dossier-action-link">
+                            Request Web Archive →
+                        </button>
+                    </div>
+                </aside>
+
+            </div>
+        </section>
+
+        <!-- SECTION 01 — SELECTED WORK & CHANNELS (#work) -->
+        <section id="work" class="section-paper">
+            <div class="container">
+                <div class="section-head">
+                    <div>
+                        <span class="eyebrow">Section 01 // Selected Work &amp; Channels</span>
+                        <h2 class="section-title" data-editable="true" data-id="work-h2">
+                            Featured Content &amp; Local Digital Builds
+                        </h2>
+                        <p class="section-desc" data-editable="true" data-id="work-p">
+                            A focused look at my short-form video channel and New Paltz web concepts—built around organic discovery, merchandising clarity, and conversion-ready user experience.
+                        </p>
+                    </div>
+
+                    <div class="filter-group" role="tablist" aria-label="Filter Portfolio Work">
+                        <button type="button" class="filter-pill active" onclick="filterWork('all', this)">All Featured (3)</button>
+                        <button type="button" class="filter-pill" onclick="filterWork('tiktok', this)">Short-Form &amp; TikTok</button>
+                        <button type="button" class="filter-pill" onclick="filterWork('web', this)">Local Web Builds</button>
+                    </div>
+                </div>
+
+                <!-- 3-Column Featured Grid -->
+                <div id="workGrid" class="grid-3">
+
+                    <!-- Card 1: @journeysbyjames -->
+                    <article class="work-card" data-type="tiktok" data-card-id="card-tiktok">
+                        <div class="work-banner">
+                            <img id="img-card-tiktok" data-editable-img="card-tiktok" src="" alt="@journeysbyjames preview" style="display:none;" class="card-uploaded-img">
+                            <div class="banner-art">
+                                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin:0 auto;"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg>
+                                <span class="banner-kicker">TikTok Channel</span>
+                                <div class="banner-heading">@journeysbyjames</div>
+                            </div>
+                            
+                        </div>
+                        <div class="work-body">
+                            <div>
+                                <div class="work-meta-row">
+                                    <span class="work-cat">Short-Form Video &amp; Audience Growth</span>
+                                    <span class="work-loc-pill">TikTok Channel</span>
+                                </div>
+                                <h3 class="work-title" data-editable="true" data-id="c1-title">@journeysbyjames</h3>
+                                <p class="work-summary" data-editable="true" data-id="c1-desc">
+                                    End-to-end vertical video creation focused on first-three-second hooks, visual pacing, and authentic storytelling—demonstrating how destinations and local businesses capture organic social attention.
+                                </p>
+                                <div class="tag-cloud">
+                                    <span class="discipline-tag">Short-Form Hooks</span>
+                                    <span class="discipline-tag">Retention Pacing</span>
+                                    <span class="discipline-tag">Organic Reach</span>
+                                </div>
+                            </div>
+                            <div class="work-footer">
+                                <a href="https://www.tiktok.com/@journeysbyjames" target="_blank" rel="noopener noreferrer" class="work-action-link">
+                                    <span>Watch on TikTok (@journeysbyjames)</span>
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Card 2: Yah So Nice -->
+                    <article class="work-card" data-type="web" data-card-id="card-yahsonice">
+                        <div class="work-banner banner-pine">
+                            <img id="img-card-yahsonice" data-editable-img="card-yahsonice" src="" alt="Yah So Nice preview" style="display:none;" class="card-uploaded-img">
+                            <div class="banner-art">
+                                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin:0 auto;"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+                                <span class="banner-kicker">Retail &amp; Local Search Concept</span>
+                                <div class="banner-heading">Yah So Nice</div>
+                            </div>
+                            
+                        </div>
+                        <div class="work-body">
+                            <div>
+                                <div class="work-meta-row">
+                                    <span class="work-cat">Retail Merchandising &amp; Local Search</span>
+                                    <span class="work-loc-pill">New Paltz, NY</span>
+                                </div>
+                                <h3 class="work-title" data-editable="true" data-id="c2-title">Yah So Nice</h3>
+                                <p class="work-summary" data-editable="true" data-id="c2-desc">
+                                    Mobile-first digital storefront concept built for a standout New Paltz staple—structuring product/menu discovery, local search cues, hours, and instant tap-to-visit actions to drive foot traffic.
+                                </p>
+                                <div class="tag-cloud">
+                                    <span class="discipline-tag">Local SEO Structure</span>
+                                    <span class="discipline-tag">Mobile Conversion</span>
+                                    <span class="discipline-tag">Brand Merchandising</span>
+                                </div>
+                            </div>
+                            <div class="work-footer">
+                                <span class="work-footer-note">New Paltz Web Prototype</span>
+                                <button type="button" onclick="openRequestModal('projects')" class="work-action-link" style="background:none;border:none;padding:0;">
+                                    <span>Inquire →</span>
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Card 3: Water Street Haven -->
+                    <article class="work-card" data-type="web" data-card-id="card-waterstreet">
+                        <div class="work-banner banner-sand">
+                            <img id="img-card-waterstreet" data-editable-img="card-waterstreet" src="" alt="Water Street Haven preview" style="display:none;" class="card-uploaded-img">
+                            <div class="banner-art">
+                                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin:0 auto;"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                                <span class="banner-kicker">Hospitality &amp; Booking UX</span>
+                                <div class="banner-heading">Water Street Haven</div>
+                            </div>
+                            
+                        </div>
+                        <div class="work-body">
+                            <div>
+                                <div class="work-meta-row">
+                                    <span class="work-cat">Hospitality Positioning &amp; Booking UX</span>
+                                    <span class="work-loc-pill">New Paltz, NY</span>
+                                </div>
+                                <h3 class="work-title" data-editable="true" data-id="c3-title">Water Street Haven</h3>
+                                <p class="work-summary" data-editable="true" data-id="c3-desc">
+                                    Editorial web experience designed for New Paltz's Water Street district—pairing warm boutique storytelling with frictionless booking inquiries and high-intent visitor navigation.
+                                </p>
+                                <div class="tag-cloud">
+                                    <span class="discipline-tag">Hospitality Positioning</span>
+                                    <span class="discipline-tag">Booking Funnel UX</span>
+                                    <span class="discipline-tag">Editorial Design</span>
+                                </div>
+                            </div>
+                            <div class="work-footer">
+                                <span class="work-footer-note">New Paltz Web Prototype</span>
+                                <button type="button" onclick="openRequestModal('projects')" class="work-action-link" style="background:none;border:none;padding:0;">
+                                    <span>Inquire →</span>
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+
+                </div>
+
+                <!-- Add Project Trigger in Edit Mode -->
+                
+
+                <!-- Full-Width Warm Stone Private Portfolio Archive Callout Banner -->
+                <div class="archive-banner">
+                    <div>
+                        <span class="eyebrow">Private Portfolio Archive</span>
+                        <h3 data-editable="true" data-id="archive-h3">Want to review additional web builds and prototypes?</h3>
+                        <p data-editable="true" data-id="archive-p">
+                            Beyond these three public showcases, I maintain additional regional service websites, local business redesign prototypes, and lead-capture concepts available upon request for hiring managers and prospective clients.
+                        </p>
+                    </div>
+                    <div style="flex-shrink:0;">
+                        <button type="button" onclick="openRequestModal('projects')" class="btn btn-lg btn-dark">
+                            <span>Request Web Projects</span>
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 02 — DIGITAL STRATEGY FRAMEWORK (#strategy) -->
+        <section id="strategy" class="section-alabaster">
+            <div class="container">
+                <div class="section-head">
+                    <div>
+                        <span class="eyebrow">Section 02 // Digital Strategy Framework</span>
+                        <h2 class="section-title" data-editable="true" data-id="strat-h2">
+                            How I Connect Discovery, Content &amp; Conversion
+                        </h2>
+                        <p class="section-desc" data-editable="true" data-id="strat-p">
+                            A practical three-part digital marketing system grounded in agency SEO fundamentals, short-form audience attention, and disciplined sales follow-through.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="grid-3">
+                    <!-- Column 1 -->
+                    <article class="studio-card">
+                        <div>
+                            <div class="card-num-row">
+                                <span class="card-num">01 / SEARCH &amp; WEB CONVERSION</span>
+                                <span class="card-circle-icon">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                                </span>
+                            </div>
+                            <h3 data-editable="true" data-id="st1-t">Search &amp; Web Conversion</h3>
+                            <p data-editable="true" data-id="st1-d">
+                                Applying local SEO keyword positioning, clean semantic structure, fast mobile load speeds, and clear conversion funnels so nearby customers find your business first and take immediate action.
+                            </p>
+                        </div>
+                        <div class="studio-card-foot" data-editable="true" data-id="st1-f">
+                            Local SEO • Mobile Speed • Conversion Funnels
+                        </div>
+                    </article>
+
+                    <!-- Column 2 -->
+                    <article class="studio-card">
+                        <div>
+                            <div class="card-num-row">
+                                <span class="card-num card-num-terra">02 / SHORT-FORM CONTENT &amp; SOCIAL</span>
+                                <span class="card-circle-icon card-circle-terra">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg>
+                                </span>
+                            </div>
+                            <h3 data-editable="true" data-id="st2-t">Short-Form Content &amp; Social</h3>
+                            <p data-editable="true" data-id="st2-d">
+                                Crafting TikTok and Reels videos with strong opening hooks, tight editing rhythms, and authentic brand storytelling—modeled directly on my work running <strong>@journeysbyjames</strong>.
+                            </p>
+                        </div>
+                        <div class="studio-card-foot" data-editable="true" data-id="st2-f">
+                            TikTok &amp; Reels • Hook Pacing • Brand Storytelling
+                        </div>
+                    </article>
+
+                    <!-- Column 3 -->
+                    <article class="studio-card">
+                        <div>
+                            <div class="card-num-row">
+                                <span class="card-num">03 / ANALYTICS &amp; LEAD FUNNEL</span>
+                                <span class="card-circle-icon">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></svg>
+                                </span>
+                            </div>
+                            <h3 data-editable="true" data-id="st3-t">Analytics &amp; Lead Funnel</h3>
+                            <p data-editable="true" data-id="st3-d">
+                                Combining Google Analytics traffic tracking and A/B testing with real-world consultative sales follow-up and objection handling so inbound leads turn into booked customers and repeat revenue.
+                            </p>
+                        </div>
+                        <div class="studio-card-foot" data-editable="true" data-id="st3-f">
+                            Google Analytics • A/B Testing • Consultative Follow-Up
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 03 — WAYS TO WORK TOGETHER (#services) -->
+        <section id="services" class="section-paper">
+            <div class="container">
+                <div class="section-head">
+                    <div>
+                        <span class="eyebrow">Section 03 // Ways to Work Together</span>
+                        <h2 class="section-title" data-editable="true" data-id="srv-h2">
+                            Built for Local Business Owners &amp; Hiring Teams
+                        </h2>
+                        <p class="section-desc" data-editable="true" data-id="srv-p">
+                            Whether you need a hands-on marketer to promote your Hudson Valley business or a driven, sales-ready marketing graduate for your team, here is how I can contribute from day one.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="grid-3">
+                    <!-- Track 1 -->
+                    <article class="studio-card studio-card-alabaster">
+                        <div>
+                            <div class="card-num-row">
+                                <span class="card-num card-num-terra">TRACK // 01</span>
+                                <span class="work-loc-pill">Local Businesses</span>
+                            </div>
+                            <h3 data-editable="true" data-id="sv1-t">Short-Form Social &amp; TikTok Growth</h3>
+                            <p data-editable="true" data-id="sv1-d">
+                                On-site filming, vertical video editing, and local storytelling designed to put your storefront, restaurant, hotel, or service in front of Hudson Valley audiences.
+                            </p>
+                            <ul class="service-bullets">
+                                <li><span class="bullet-check">✓</span><span>Hook-driven TikTok &amp; Reels content creation</span></li>
+                                <li><span class="bullet-check">✓</span><span>Local spotlight &amp; customer experience storytelling</span></li>
+                                <li><span class="bullet-check">✓</span><span>Consistent posting cadence &amp; engagement tracking</span></li>
+                            </ul>
+                        </div>
+                        <div>
+                            <a href="#contact" class="btn btn-outline" style="width:100%;">Discuss Content Promotion</a>
+                        </div>
+                    </article>
+
+                    <!-- Track 2 -->
+                    <article class="studio-card studio-card-alabaster">
+                        <div>
+                            <div class="card-num-row">
+                                <span class="card-num">TRACK // 02</span>
+                                <span class="work-loc-pill">Web &amp; Search</span>
+                            </div>
+                            <h3 data-editable="true" data-id="sv2-t">Local SEO &amp; Conversion Web Presence</h3>
+                            <p data-editable="true" data-id="sv2-d">
+                                Modern, mobile-first websites and local search structure built to replace outdated pages and convert visitors into calls, bookings, and quote requests.
+                            </p>
+                            <ul class="service-bullets">
+                                <li><span class="bullet-check">✓</span><span>Conversion-focused landing pages &amp; mobile UX</span></li>
+                                <li><span class="bullet-check">✓</span><span>Keyword positioning &amp; local search visibility</span></li>
+                                <li><span class="bullet-check">✓</span><span>Google Analytics setup &amp; lead funnel clarity</span></li>
+                            </ul>
+                        </div>
+                        <div>
+                            <button type="button" onclick="openRequestModal('projects')" class="btn btn-pine" style="width:100%;">Request Web Examples</button>
+                        </div>
+                    </article>
+
+                    <!-- Track 3 -->
+                    <article class="studio-card studio-card-alabaster">
+                        <div>
+                            <div class="card-num-row">
+                                <span class="card-num">TRACK // 03</span>
+                                <span class="work-loc-pill">Employers &amp; Agencies</span>
+                            </div>
+                            <h3 data-editable="true" data-id="sv3-t">In-House Digital Marketing &amp; Growth Roles</h3>
+                            <p data-editable="true" data-id="sv3-d">
+                                Bringing SUNY New Paltz Business Marketing training, Google Analytics certification, agency SEO fundamentals, and full-cycle sales discipline to an ambitious growth team.
+                            </p>
+                            <ul class="service-bullets">
+                                <li><span class="bullet-check">✓</span><span>Digital marketing, SEO &amp; analytics execution</span></li>
+                                <li><span class="bullet-check">✓</span><span>Outbound prospecting, qualification &amp; closing</span></li>
+                                <li><span class="bullet-check">✓</span><span>High-volume client communication &amp; retention</span></li>
+                            </ul>
+                        </div>
+                        <div>
+                            <button type="button" onclick="openRequestModal('resume')" class="btn btn-dark" style="width:100%;">Request My Resume</button>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 04 — DIRECT CONTACT & REQUEST HUB (#contact) -->
+        <section id="contact" class="section-alabaster" style="border-bottom:none;">
+            <div class="container">
+                <div class="contact-split">
+
+                    <!-- Left Dark Charcoal Contact Column -->
+                    <div class="contact-dark-col">
+                        <div>
+                            <span class="dossier-eyebrow">Section 04 // Direct Contact</span>
+                            <h2 data-editable="true" data-id="cnt-h2">
+                                Let's Grow Your Brand or Talk Marketing &amp; Sales Roles.
+                            </h2>
+                            <p data-editable="true" data-id="cnt-p">
+                                Reach out directly by email or phone, check out my latest videos on TikTok, or use the quick request buttons to receive my resume or private web project archive.
+                            </p>
+
+                            <div class="contact-channels">
+                                <!-- Email Channel -->
+                                <div class="channel-row">
+                                    <div class="channel-left">
+                                        <div class="channel-icon">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                                        </div>
+                                        <div>
+                                            <span class="channel-label">Direct Email</span>
+                                            <a href="mailto:bottenjames107@gmail.com" data-editable="true" data-id="cnt-email" class="channel-value" target="_blank" rel="noopener noreferrer">bottenjames107@gmail.com</a>
+                                        </div>
+                                    </div>
+                                    <button type="button" onclick="copyValue('bottenjames107@gmail.com', this)" class="copy-chip-btn">Copy</button>
+                                </div>
+
+                                <!-- Phone Channel -->
+                                <div class="channel-row">
+                                    <div class="channel-left">
+                                        <div class="channel-icon">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                                        </div>
+                                        <div>
+                                            <span class="channel-label">Phone / Text</span>
+                                            <a href="tel:+18455871947" data-editable="true" data-id="cnt-phone" class="channel-value" target="_blank" rel="noopener noreferrer">(845) 587-1947</a>
+                                        </div>
+                                    </div>
+                                    <button type="button" onclick="copyValue('(845) 587-1947', this)" class="copy-chip-btn">Copy</button>
+                                </div>
+
+                                <!-- TikTok Channel -->
+                                <div class="channel-row">
+                                    <div class="channel-left">
+                                        <div class="channel-icon">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg>
+                                        </div>
+                                        <div>
+                                            <span class="channel-label">TikTok Channel</span>
+                                            <a href="https://www.tiktok.com/@journeysbyjames" target="_blank" rel="noopener noreferrer" data-editable="true" data-id="cnt-tiktok" class="channel-value" style="color:#EE8864;">@journeysbyjames</a>
+                                        </div>
+                                    </div>
+                                    <a href="https://www.tiktok.com/@journeysbyjames" target="_blank" rel="noopener noreferrer" class="copy-chip-btn">Open ↗</a>
+                                </div>
+
+                                <!-- Location -->
+                                <div class="channel-row">
+                                    <div class="channel-left">
+                                        <div class="channel-icon">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                                        </div>
+                                        <div>
+                                            <span class="channel-label">Location</span>
+                                            <span data-editable="true" data-id="cnt-loc" class="channel-value">New Paltz / Hudson Valley, NY</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Request Hub Column -->
+                    <div class="contact-paper-col">
+                        <div>
+                            <span class="eyebrow" style="margin-bottom:0.5rem;">Quick Request Hub</span>
+                            <h3 class="font-serif" style="font-size:1.75rem; font-weight:600; margin:0 0 0.55rem; line-height:1.2;" data-editable="true" data-id="hub-h3">
+                                Request Credentials or Private Web Archive
+                            </h3>
+                            <p style="font-size:0.9rem; color:var(--ink-slate); margin:0 0 1.5rem;" data-editable="true" data-id="hub-p">
+                                Select an option below to open a pre-formatted request via your email app or copy a ready-to-paste message for Gmail/webmail.
+                            </p>
+
+                            <!-- Box 1: Request Resume -->
+                            <div class="hub-box">
+                                <span class="eyebrow">For Employers &amp; Hiring Managers</span>
+                                <h3 data-editable="true" data-id="hub-b1-t">Request Resume &amp; References</h3>
+                                <p data-editable="true" data-id="hub-b1-p">
+                                    Receive my full PDF resume detailing my SUNY New Paltz Business Marketing coursework, Interact Marketing SEO internship, Google Analytics &amp; Stukent certifications, and direct sales track record.
+                                </p>
+                                <button type="button" onclick="openRequestModal('resume')" class="btn btn-pine">
+                                    Request Resume
+                                </button>
+                            </div>
+
+                            <!-- Box 2: Request Web Projects -->
+                            <div class="hub-box" style="margin-bottom:0;">
+                                <span class="eyebrow">For Local Business Owners &amp; Agencies</span>
+                                <h3 data-editable="true" data-id="hub-b2-t">Request Additional Web Projects</h3>
+                                <p data-editable="true" data-id="hub-b2-p">
+                                    Ask to see additional local service websites, lead-generation tools, and redesign prototypes tailored for Hudson Valley businesses.
+                                </p>
+                                <button type="button" onclick="openRequestModal('projects')" class="btn btn-terracotta">
+                                    Request Web Projects
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Studio Footer -->
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <div>
+                <p class="footer-title" data-editable="true" data-id="ftr-name">James Botten</p>
+                <p class="footer-sub" data-editable="true" data-id="ftr-sub">Digital Marketing, SEO, Short-Form Content &amp; Conversion Strategy • New Paltz &amp; Hudson Valley, NY</p>
+            </div>
+            <div class="footer-links">
+                <button type="button" onclick="openRequestModal('resume')" class="footer-btn-link" style="color:#EE8864;">Request Resume</button>
+                <span>•</span>
+                <button type="button" onclick="openRequestModal('projects')" class="footer-btn-link">Request Web Projects</button>
+                <span>•</span>
+                <a href="mailto:bottenjames107@gmail.com" target="_blank" rel="noopener noreferrer">bottenjames107@gmail.com</a>
+                <span>•</span>
+                <a href="tel:+18455871947" target="_blank" rel="noopener noreferrer">(845) 587-1947</a>
+                <span>•</span>
+                <a href="https://www.tiktok.com/@journeysbyjames" target="_blank" rel="noopener noreferrer">@journeysbyjames</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- INTERACTIVE DUAL-MODE MODAL (#requestModal) -->
+    <div id="requestModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-dialog">
+            <button type="button" onclick="closeRequestModal()" class="modal-close" aria-label="Close modal">✕</button>
+
+            <!-- Mode Switcher Tabs -->
+            <div class="mode-switcher" role="tablist" aria-label="Request Type">
+                <button type="button" id="tabResume" class="mode-tab active" onclick="setRequestMode('resume')">Request Resume</button>
+                <button type="button" id="tabProjects" class="mode-tab" onclick="setRequestMode('projects')">Request Web Projects</button>
+            </div>
+
+            <h3 id="modalTitle" class="modal-heading">Request James Botten's Resume</h3>
+            <p id="modalSubtitle" class="modal-sub">
+                Fill in your details below to launch a pre-filled email to <strong>bottenjames107@gmail.com</strong> or copy the formatted message for webmail.
+            </p>
+
+            <form id="requestForm" onsubmit="submitRequestEmailApp(event)">
+                <div class="form-row-2">
+                    <div class="field-group">
+                        <label for="reqName" class="field-label">Your Name *</label>
+                        <input type="text" id="reqName" required="" placeholder="Jordan Taylor" class="field-input">
+                    </div>
+                    <div class="field-group">
+                        <label for="reqOrg" class="field-label">Business / Company *</label>
+                        <input type="text" id="reqOrg" required="" placeholder="Hudson Valley Business" class="field-input">
+                    </div>
+                </div>
+
+                <div class="field-group">
+                    <label for="reqEmail" class="field-label">Your Email *</label>
+                    <input type="email" id="reqEmail" required="" placeholder="jordan@company.com" class="field-input">
+                </div>
+
+                <div class="field-group">
+                    <label for="reqNote" class="field-label">Optional Note</label>
+                    <textarea id="reqNote" rows="3" placeholder="Share any details about the role, project, or timeline..." class="field-input"></textarea>
+                </div>
+
+                <div style="display:flex; flex-wrap:wrap; gap:0.6rem; margin-top:0.5rem;">
+                    <button type="submit" class="btn btn-pine" style="flex:1;">
+                        Send via Email App
+                    </button>
+                    <button type="button" onclick="copyModalMessage()" class="btn btn-outline">
+                        Copy Message for Webmail
+                    </button>
+                </div>
+
+                <div id="copyFeedback" class="copy-feedback-banner">
+                    ✓ Formatted request copied to clipboard — paste directly into Gmail, Outlook, or any webmail client!
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Stack -->
+    
+
+    <!-- INTERACTIVE SCRIPT -->
+    <script>
+        const STORAGE_KEY = 'james_botten_clean_style_v6';
+        let isEditMode = false;
+        let currentModalMode = 'resume';
+        let pendingCardImageTarget = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            restoreSavedPortfolio();
+
+            const modalOverlay = document.getElementById('requestModal');
+            if (modalOverlay) {
+                modalOverlay.addEventListener('click', (e) => {
+                    if (e.target === modalOverlay) closeRequestModal();
+                });
+            }
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') closeRequestModal();
+            });
+        });
+
+        /* Mobile Navigation Drawer */
+        function toggleMobileDrawer() {
+            const drawer = document.getElementById('mobileDrawer');
+            if (drawer) drawer.classList.toggle('open');
+        }
+
+        /* Portfolio Work Filter */
+        function filterWork(type, btn) {
+            document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+
+            document.querySelectorAll('.work-card').forEach(card => {
+                const cardType = card.getAttribute('data-type');
+                if (type === 'all' || cardType === type) {
+                    card.classList.remove('hidden-card');
+                } else {
+                    card.classList.add('hidden-card');
+                }
+            });
+        }
+
+        /* Dual-Mode Request Modal */
+        function openRequestModal(mode = 'resume') {
+            setRequestMode(mode);
+            const feedback = document.getElementById('copyFeedback');
+            if (feedback) feedback.classList.remove('visible');
+
+            const modal = document.getElementById('requestModal');
+            if (modal) {
+                modal.classList.add('open');
+                const nameInput = document.getElementById('reqName');
+                if (nameInput) setTimeout(() => nameInput.focus(), 60);
+            }
+        }
+
+        function closeRequestModal() {
+            const modal = document.getElementById('requestModal');
+            if (modal) modal.classList.remove('open');
+        }
+
+        function setRequestMode(mode) {
+            currentModalMode = mode === 'projects' ? 'projects' : 'resume';
+
+            const tabResume = document.getElementById('tabResume');
+            const tabProjects = document.getElementById('tabProjects');
+            const titleEl = document.getElementById('modalTitle');
+            const subEl = document.getElementById('modalSubtitle');
+            const noteEl = document.getElementById('reqNote');
+
+            if (currentModalMode === 'resume') {
+                if (tabResume) tabResume.classList.add('active');
+                if (tabProjects) tabProjects.classList.remove('active');
+                if (titleEl) titleEl.textContent = "Request James Botten's Resume";
+                if (subEl) {
+                    subEl.innerHTML = 'Fill in your details below to launch a pre-filled email requesting my PDF resume &amp; references from <strong>bottenjames107@gmail.com</strong>, or copy the message for webmail.';
+                }
+                if (noteEl) noteEl.placeholder = 'Optional: Mention the marketing/sales role or team you are hiring for...';
+            } else {
+                if (tabProjects) tabProjects.classList.add('active');
+                if (tabResume) tabResume.classList.remove('active');
+                if (titleEl) titleEl.textContent = 'Request Private Web Projects';
+                if (subEl) {
+                    subEl.innerHTML = 'Fill in your details below to request additional local business websites, redesign prototypes, and lead-capture examples from <strong>bottenjames107@gmail.com</strong>.';
+                }
+                if (noteEl) noteEl.placeholder = 'Optional: Share your business name, industry, or the type of web examples you want to review...';
+            }
+        }
+
+        function buildModalEmailContent() {
+            const name = (document.getElementById('reqName')?.value || '').trim() || 'Prospective Employer / Business Owner';
+            const org = (document.getElementById('reqOrg')?.value || '').trim() || 'Not specified';
+            const email = (document.getElementById('reqEmail')?.value || '').trim() || 'Not specified';
+            const note = (document.getElementById('reqNote')?.value || '').trim();
+
+            const isProjects = currentModalMode === 'projects';
+            const subject = isProjects
+                ? `Request for Additional Web Projects — ${org}`
+                : `Resume Request for James Botten — ${org}`;
+
+            const introLine = isProjects
+                ? 'I visited your digital marketing portfolio and would love to view your additional web builds and prototypes.'
+                : 'I visited your digital marketing portfolio and would like to request a copy of your resume.';
+
+            const lines = [
+                'Hi James,',
+                '',
+                introLine,
+                '',
+                `Name: ${name}`,
+                `Business / Company: ${org}`,
+                `Reply Email: ${email}`
+            ];
+
+            if (note) {
+                lines.push(`Note: ${note}`);
+            }
+
+            lines.push('', 'Best regards,', name);
+
+            return {
+                recipient: 'bottenjames107@gmail.com',
+                subject,
+                body: lines.join('\n')
+            };
+        }
+
+        function submitRequestEmailApp(event) {
+            event.preventDefault();
+            const { recipient, subject, body } = buildModalEmailContent();
+            window.location.href = `mailto:${encodeURIComponent(recipient)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+            showToast(`Opening email app to ${recipient}...`);
+        }
+
+        function copyModalMessage() {
+            const { recipient, subject, body } = buildModalEmailContent();
+            const formatted = `To: ${recipient}\nSubject: ${subject}\n\n${body}`;
+            copyStringToClipboard(formatted, () => {
+                const feedback = document.getElementById('copyFeedback');
+                if (feedback) feedback.classList.add('visible');
+                showToast('Copied formatted request to clipboard!');
+            });
+        }
+
+        /* One-Click Contact Copy Helper */
+        function copyValue(value, btnEl) {
+            copyStringToClipboard(value, () => {
+                if (btnEl) {
+                    const original = btnEl.textContent;
+                    btnEl.textContent = 'Copied!';
+                    setTimeout(() => { btnEl.textContent = original; }, 1800);
+                }
+                showToast(`Copied ${value} to clipboard!`);
+            });
+        }
+
+        function copyStringToClipboard(text, onSuccess) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                if (onSuccess) onSuccess();
+            } catch (err) {
+                showToast('Unable to copy automatically.');
+            }
+            document.body.removeChild(ta);
+        }
+
+        /* Live Browser Editor */
+        function toggleEditMode() {
+            isEditMode = !isEditMode;
+            document.body.classList.toggle('edit-mode', isEditMode);
+
+            const label = document.getElementById('editToggleLabel');
+            const editables = document.querySelectorAll('[data-editable="true"]');
+
+            if (isEditMode) {
+                if (label) label.textContent = 'Done Editing';
+                editables.forEach(el => {
+                    el.setAttribute('contenteditable', 'true');
+                    el.addEventListener('input', persistPortfolio);
+                });
+                showToast('Edit Mode active — click any text to edit inline.');
+            } else {
+                if (label) label.textContent = 'Edit Page';
+                editables.forEach(el => el.removeAttribute('contenteditable'));
+                persistPortfolio();
+                showToast('Changes saved to your browser.');
+            }
+        }
+
+        function triggerCardImageUpload(cardId) {
+            pendingCardImageTarget = cardId;
+            const input = document.getElementById('cardImageInput');
+            if (input) {
+                input.value = '';
+                input.click();
+            }
+        }
+
+        function handleCardImageChange(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file || !pendingCardImageTarget) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = document.getElementById(`img-${pendingCardImageTarget}`);
+                if (img) {
+                    img.src = e.target.result;
+                    img.style.display = 'block';
+                    persistPortfolio();
+                    showToast('Screenshot uploaded to card!');
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function addCustomWorkCard() {
+            const grid = document.getElementById('workGrid');
+            if (!grid) return;
+
+            const id = 'card-custom-' + Date.now();
+            const cardMarkup = `
+                <article class="work-card" data-type="web" data-card-id="${id}" data-custom-work="true">
+                    <div class="work-banner banner-pine">
+                        <img id="img-${id}" data-editable-img="${id}" src="" alt="Project preview" style="display:none;" class="card-uploaded-img">
+                        <div class="banner-art">
+                            <span class="banner-kicker">Featured Campaign</span>
+                            <div class="banner-heading">New Case Study</div>
+                        </div>
+                        <button type="button" onclick="triggerCardImageUpload('${id}')" class="edit-only upload-btn-overlay">
+                            Upload Screenshot
+                        </button>
+                        <button type="button" onclick="removeCustomWorkCard('${id}')" class="edit-only delete-btn-overlay">
+                            Delete
+                        </button>
+                    </div>
+                    <div class="work-body">
+                        <div>
+                            <div class="work-meta-row">
+                                <span class="work-cat" data-editable="true" data-id="${id}-cat">Digital Marketing &amp; Web</span>
+                                <span class="work-loc-pill" data-editable="true" data-id="${id}-loc">Hudson Valley, NY</span>
+                            </div>
+                            <h3 class="work-title" data-editable="true" data-id="${id}-title">New Client Showcase</h3>
+                            <p class="work-summary" data-editable="true" data-id="${id}-desc">
+                                Click here in Edit Mode to describe the SEO strategy, TikTok campaign, or web conversion build for this project.
+                            </p>
+                            <div class="tag-cloud">
+                                <span class="discipline-tag" data-editable="true" data-id="${id}-t1">Local SEO</span>
+                                <span class="discipline-tag" data-editable="true" data-id="${id}-t2">Conversion UX</span>
+                            </div>
+                        </div>
+                        <div class="work-footer">
+                            <span class="work-footer-note">Featured Project</span>
+                            <button type="button" onclick="openRequestModal('projects')" class="work-action-link" style="background:none;border:none;padding:0;">
+                                <span>Inquire →</span>
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            `;
+
+            grid.insertAdjacentHTML('beforeend', cardMarkup);
+
+            if (isEditMode) {
+                const newCard = grid.lastElementChild;
+                newCard.querySelectorAll('[data-editable="true"]').forEach(el => {
+                    el.setAttribute('contenteditable', 'true');
+                    el.addEventListener('input', persistPortfolio);
+                });
+            }
+
+            persistPortfolio();
+            showToast('Added new project card!');
+        }
+
+        function removeCustomWorkCard(id) {
+            const card = document.querySelector(`[data-card-id="${id}"]`);
+            if (card) {
+                card.remove();
+                persistPortfolio();
+                showToast('Removed project card.');
+            }
+        }
+
+        function persistPortfolio() {
+            const texts = {};
+            document.querySelectorAll('[data-editable="true"]').forEach(el => {
+                const id = el.getAttribute('data-id');
+                if (id) texts[id] = el.innerHTML;
+            });
+
+            const images = {};
+            document.querySelectorAll('[data-editable-img]').forEach(img => {
+                const id = img.getAttribute('data-editable-img');
+                if (id && img.src && img.src.startsWith('data:image')) {
+                    images[id] = img.src;
+                }
+            });
+
+            const customCards = [];
+            document.querySelectorAll('[data-custom-work="true"]').forEach(card => {
+                customCards.push(card.outerHTML);
+            });
+
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({ texts, images, customCards }));
+            } catch (err) {
+                console.warn('Browser storage limit reached for large image, will still export in HTML.');
+            }
+        }
+
+        function restoreSavedPortfolio() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const data = JSON.parse(raw);
+
+                if (Array.isArray(data.customCards) && data.customCards.length > 0) {
+                    const grid = document.getElementById('workGrid');
+                    data.customCards.forEach(html => {
+                        if (grid) grid.insertAdjacentHTML('beforeend', html);
+                    });
+                }
+
+                if (data.texts) {
+                    Object.entries(data.texts).forEach(([id, html]) => {
+                        const el = document.querySelector(`[data-id="${id}"]`);
+                        if (el) el.innerHTML = html;
+                    });
+                }
+
+                if (data.images) {
+                    Object.entries(data.images).forEach(([id, src]) => {
+                        const img = document.querySelector(`[data-editable-img="${id}"]`);
+                        if (img && src) {
+                            img.src = src;
+                            img.style.display = 'block';
+                        }
+                    });
+                }
+            } catch (err) {
+                console.warn('Unable to restore saved state:', err);
+            }
+        }
+
+        function resetEdits() {
+            localStorage.removeItem(STORAGE_KEY);
+            window.location.reload();
+        }
+
+        /* Export Standalone Clean HTML File */
+        function exportStandaloneHTML() {
+            if (isEditMode) toggleEditMode();
+
+            const docClone = document.documentElement.cloneNode(true);
+            const bodyClone = docClone.querySelector('body');
+            if (bodyClone) bodyClone.classList.remove('edit-mode');
+
+            const editorSelectors = [
+                '#editToolbar',
+                '#cardImageInput',
+                '#editToggleBtn',
+                '#exportHtmlBtn',
+                '.edit-only',
+                '.edit-only-block',
+                '#toastStack'
+            ];
+
+            editorSelectors.forEach(selector => {
+                docClone.querySelectorAll(selector).forEach(el => el.remove());
+            });
+
+            docClone.querySelectorAll('[contenteditable]').forEach(el => {
+                el.removeAttribute('contenteditable');
+            });
+
+            const finalHtml = '<!DOCTYPE html>\n' + docClone.outerHTML;
+            const blob = new Blob([finalHtml], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'james-botten-portfolio.html';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast('Downloaded standalone james-botten-portfolio.html!');
+        }
+
+        /* Toast Helper */
+        function showToast(msg) {
+            const stack = document.getElementById('toastStack');
+            if (!stack) return;
+
+            const pill = document.createElement('div');
+            pill.className = 'toast-pill';
+            pill.textContent = msg;
+            stack.appendChild(pill);
+
+            setTimeout(() => {
+                pill.style.opacity = '0';
+                pill.style.transition = 'opacity 0.25s ease';
+                setTimeout(() => pill.remove(), 260);
+            }, 3000);
+        }
+    </script>
+
+</body></html>
